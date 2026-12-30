@@ -1,0 +1,27 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>声音里的街角</title>
+<style>
+*{box-sizing:border-box}body{--a:#944427;--p:#fff;--b:#eef2f6;--t:#18212c;background:var(--b);color:var(--t);font:16px/1.6 system-ui,sans-serif;font-variant-numeric:tabular-nums;margin:auto;padding:5vh 5vw;max-width:1050px}header,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{font-weight:750;letter-spacing:2px;color:var(--a)}h1{font-size:clamp(28px,5vw,52px);letter-spacing:-.04em;margin:28px 0 7px;line-height:1.2}p{margin:8px 0 22px}button,input,select,a{font:inherit;color:inherit;padding:9px 14px;min-height:46px;max-width:100%;border:1px solid #8793a688;border-radius:14px;background:var(--p)}button,a{cursor:pointer;font-weight:650;text-decoration:none}button:hover,button[aria-pressed=true],a{background:var(--a);color:var(--p)}:focus-visible{outline:3px solid var(--a);outline-offset:3px}article,section{padding:clamp(15px,3vw,30px);background:var(--p);border-radius:24px;margin-top:18px;box-shadow:0 6px 25px #28354c09;overflow-wrap:anywhere}strong{font-size:clamp(23px,4vw,36px);color:var(--a)}small{opacity:.78}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));column-gap:18px}svg{display:block;color:var(--a)}.spread{justify-content:space-between}input[type=range]{accent-color:var(--a);width:100%}footer{margin-top:24px;font-size:14px;opacity:.76}@media(prefers-color-scheme:dark){body{--p:#1d2128;--b:#0d1016;--t:#f5f7fb;--a:#ffaf7a}}
+</style><header><svg width="35" height="35" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="currentColor"/><path d="M8 24L16 15L23 22L32 10M10 31H30" stroke="var(--p)" stroke-width="3" fill="none"/></svg>EARSHOT  /  CITY NOTES</header>
+<h1>声音里的街角</h1><p>三则声音明信片 · 用浏览器本地中文语音试听，或直接阅读逐字稿。</p><section><div id="cover"></div><h2 id="now"></h2><p id="words"></p><div class="row"><button id="speak">试听口播</button><button id="stop">停止</button><button id="next">下一期</button><button id="fav">收藏</button></div><p id="state" role="status"></p></section><div class="row spread"><h2 id="count"></h2><button id="filter">只看收藏</button></div><div class="row" id="list"></div><footer>原创交互样例 · 合成数据，不连接生产服务</footer><script>
+const $=id=>document.getElementById(id)
+const data=[["晨雾里的第一班船","渡口","船还没来，铁链先响了。卖豆浆的阿姨把纸杯叠成两摞，雾里一声汽笛，第一排等船的人不约而同地抬起头。"],["裁缝店的节拍","小巷","踩两下，停一停。师傅把粉线对齐，剪刀从桌面滑过。门口的风铃响了，他连头都没抬，先问了一句，改裤脚吗？"],["夜市收摊以后","南街","最后一张折叠桌合起来，半条街突然变宽了。手推车的轮子碾过石缝，远处还有个孩子在问，明天还来吗？"]];
+let current=0,only=false,stars=new Set(),voice=window.speechSynthesis,seq=0
+function stopPlay(){seq++;voice?.cancel();$('state').textContent='已停止 · 可阅读逐字稿'}
+function show(i){
+stopPlay();current=i;let [name,place,txt]=data[i]
+$('cover').innerHTML='<svg viewBox="0 0 480 72" aria-hidden="true">'+Array.from({length:60},(_,j)=>{let h=txt.charCodeAt(j%txt.length)%31+2;return '<path d="M'+(4+j*8)+' '+(36-h)+'v'+2*h+'" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>'}).join('')+'</svg>'
+$('now').textContent='0'+(i+1)+' · '+name;$('words').textContent=txt;$('state').textContent=place+' · 逐字稿'
+$('fav').textContent=stars.has(i)?'取消收藏':'收藏';list()
+}
+function list(){
+$('list').replaceChildren()
+data.forEach(([n],i)=>{if(only&&!stars.has(i))return;let b=document.createElement('button');b.textContent=n;b.setAttribute('aria-pressed',i===current);b.onclick=()=>show(i);$('list').append(b)})
+$('count').textContent=$('list').childElementCount+' 期'+($('list').childElementCount?'':' · 还没有收藏')
+$('filter').textContent=only?'全部节目':'只看收藏'
+}
+$('fav').onclick=()=>{stars.has(current)?stars.delete(current):stars.add(current);$('fav').textContent=stars.has(current)?'取消收藏':'收藏';list()}
+$('filter').onclick=()=>{only=!only;list()};$('next').onclick=()=>show((current+1)%data.length);$('stop').onclick=stopPlay
+$('speak').onclick=()=>{stopPlay();let id=seq,v=voice?.getVoices().find(v=>v.localService&&v.lang.startsWith('zh'));if(!v){$('state').textContent='没有本地中文音色，请阅读逐字稿';return}
+let u=new SpeechSynthesisUtterance(data[current][2]);u.voice=v;u.lang=v.lang;u.onend=()=>{if(id===seq)$('state').textContent='播放结束'};u.onerror=()=>{if(id===seq)$('state').textContent='试听不可用，请阅读逐字稿'};$('state').textContent='正在试听';voice.speak(u)}
+show(0)
+</script></html>

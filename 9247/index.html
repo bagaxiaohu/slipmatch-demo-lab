@@ -1,0 +1,23 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第一条查询，先在本地跑</title>
+<style>
+*{box-sizing:border-box}body{--a:#2750ac;--p:#fff;--b:#eef2f6;--t:#18212c;background:var(--b);color:var(--t);font:16px/1.6 system-ui,sans-serif;font-variant-numeric:tabular-nums;margin:auto;padding:5vh 5vw;max-width:1050px}header,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{font-weight:750;letter-spacing:2px;color:var(--a)}h1{font-size:clamp(28px,5vw,52px);letter-spacing:-.04em;margin:28px 0 7px;line-height:1.2}p{margin:8px 0 22px}button,input,select,a{font:inherit;color:inherit;padding:9px 14px;min-height:46px;max-width:100%;border:1px solid #8793a688;border-radius:14px;background:var(--p)}button,a{cursor:pointer;font-weight:650;text-decoration:none}button:hover,button[aria-pressed=true],a{background:var(--a);color:var(--p)}:focus-visible{outline:3px solid var(--a);outline-offset:3px}article,section{padding:clamp(15px,3vw,30px);background:var(--p);border-radius:24px;margin-top:18px;box-shadow:0 6px 25px #28354c09;overflow-wrap:anywhere}strong{font-size:clamp(23px,4vw,36px);color:var(--a)}small{opacity:.78}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));column-gap:18px}svg{display:block;color:var(--a)}.spread{justify-content:space-between}input[type=range]{accent-color:var(--a);width:100%}footer{margin-top:24px;font-size:14px;opacity:.76}@media(prefers-color-scheme:dark){body{--p:#1d2128;--b:#0d1016;--t:#f5f7fb;--a:#8cbaff}}
+</style><header><svg width="35" height="35" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="currentColor"/><path d="M8 24L16 15L23 22L32 10M10 31H30" stroke="var(--p)" stroke-width="3" fill="none"/></svg>FIELDKIT  /  DOCS</header>
+<h1>第一条查询，先在本地跑</h1><p>站点观测 API · 离线沙盒 v1　无需密钥，不发送请求。</p><div class="row"><button id="all">GET /stations</button><button id="one">GET /observations</button></div><main><article><h2 id="heading"></h2><p id="doc"></p><label id="field">station · 必填<input id="station" value="B2" maxlength="12"></label><pre style="white-space:pre-wrap;overflow-wrap:anywhere" id="code"></pre><div class="row"><button id="go">执行示例</button><button id="copy">复制请求</button></div><small id="hint" role="status"></small></article><article style="background:#15213a;color:#c7e4ff"><b id="status" role="status"></b><pre id="body" style="white-space:pre-wrap"></pre></article></main><footer>原创交互样例 · 合成数据，不连接生产服务</footer><script>
+const $=id=>document.getElementById(id)
+const data=[["A1","东堤",23,65],["B2","松林",18,81],["C3","河谷",21,72]];
+let single=false
+function refresh(){
+$('all').setAttribute('aria-pressed',!single);$('one').setAttribute('aria-pressed',single)
+$('heading').textContent=single?'读取观测':'枚举站点'
+$('doc').textContent=single?'station：大写字母加数字，如 B2。返回温度及相对湿度。400 格式错误，404 未登记。':'无需参数。返回 ID 与站名，可用于观测接口。'
+$('field').hidden=!single;$('hint').textContent='';$('body').textContent='';$('status').textContent='等待执行'
+$('code').textContent='GET https://example.invalid/v1/'+(single?'observations?station='+encodeURIComponent($('station').value.trim()):'stations')
+}
+$('all').onclick=()=>{single=false;refresh()};$('one').onclick=()=>{single=true;refresh()};$('station').oninput=refresh
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('code').textContent);$('hint').textContent='已复制'}catch{$('hint').textContent='请选中上方请求手动复制'}}
+$('go').onclick=()=>{
+let id=$('station').value.trim(),r=data.find(x=>x[0]===id),code=!single?200:!/^([A-Z][0-9])$/.test(id)?400:r?200:404
+$('status').textContent='模拟 HTTP '+code
+$('body').textContent=JSON.stringify(!single?{count:data.length,stations:data.map(([id,name])=>({id,name}))}:code===400?{error:'填写如 B2 的站点编号'}:code===404?{error:'站点未登记，请查看目录'}:{id,temperature:r[2]+'°C',humidity:r[3]+'%'},null,2)}
+refresh()
+</script></html>

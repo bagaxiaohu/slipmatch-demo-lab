@@ -1,0 +1,19 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>利润去了哪里？</title>
+<style>
+*{box-sizing:border-box}body{--a:#006046;--p:#fff;--b:#eef2f6;--t:#18212c;background:var(--b);color:var(--t);font:16px/1.6 system-ui,sans-serif;font-variant-numeric:tabular-nums;margin:auto;padding:5vh 5vw;max-width:1050px}header,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{font-weight:750;letter-spacing:2px;color:var(--a)}h1{font-size:clamp(28px,5vw,52px);letter-spacing:-.04em;margin:28px 0 7px;line-height:1.2}p{margin:8px 0 22px}button,input,select,a{font:inherit;color:inherit;padding:9px 14px;min-height:46px;max-width:100%;border:1px solid #8793a688;border-radius:14px;background:var(--p)}button,a{cursor:pointer;font-weight:650;text-decoration:none}button:hover,button[aria-pressed=true],a{background:var(--a);color:var(--p)}:focus-visible{outline:3px solid var(--a);outline-offset:3px}article,section{padding:clamp(15px,3vw,30px);background:var(--p);border-radius:24px;margin-top:18px;box-shadow:0 6px 25px #28354c09;overflow-wrap:anywhere}strong{font-size:clamp(23px,4vw,36px);color:var(--a)}small{opacity:.78}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));column-gap:18px}svg{display:block;color:var(--a)}.spread{justify-content:space-between}input[type=range]{accent-color:var(--a);width:100%}footer{margin-top:24px;font-size:14px;opacity:.76}@media(prefers-color-scheme:dark){body{--p:#1d2128;--b:#0d1016;--t:#f5f7fb;--a:#6de6ba}}
+</style><header><svg width="35" height="35" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="currentColor"/><path d="M8 24L16 15L23 22L32 10M10 31H30" stroke="var(--p)" stroke-width="3" fill="none"/></svg>FOLD  /  P&L</header>
+<h1>利润去了哪里？</h1><p>季度经营简报 · 将收入扣除成本、费用，逐步核对营业利润。</p><div class="row"><select id="q" aria-label="季度"></select><button id="mode">切换为占比</button><button id="clear">重置模拟</button></div><article id="bridge" aria-live="polite"></article><section><label id="lbl" for="cut"></label><input id="cut" type="range" min="0" max="30" step="5" value="0"></section><footer>原创交互样例 · 合成数据，不连接生产服务</footer><script>
+const $=id=>document.getElementById(id)
+const data=[["一季度",200,110,60],["二季度",180,120,70],["三季度",240,130,80],["四季度",300,140,100]];
+data.forEach(([n])=>$('q').add(new Option(n,n)))
+let pct=false
+function render(){
+let [,sales,cost,fee]=data[$('q').selectedIndex],x=+$('cut').value
+fee*=1-x/100
+let profit=sales-cost-fee,fmt=n=>pct?(100*n/sales).toFixed(1)+'%':n.toFixed(2)+' 万元'
+$('lbl').textContent='模拟费用压降 '+x+'%（原报表不变）'
+$('bridge').innerHTML='<small>'+(x?'模拟':'原报表')+' · 营业利润</small><br><strong>'+fmt(profit)+'</strong><svg viewBox="0 0 340 166"><path d="M5 133H335" stroke="#8995ad"/>'+[[0,sales],[sales,sales-cost],[sales-cost,profit],[0,profit]].map(([a,b],i)=>'<rect x="'+(12+84*i)+'" width="60" rx="3" y="'+(133-120*Math.max(a,b)/sales)+'" height="'+Math.abs(a-b)*120/sales+'" fill="'+(b>=a?'currentColor':'#da774d')+'"/><text x="'+(42+i*84)+'" y="160" fill="var(--t)" font-size="12" text-anchor="middle">'+['收入','成本','费用','利润'][i]+'</text>').join('')+'</svg>'+[sales,-cost,-fee,profit].map((n,i)=>'<p class="row spread">'+['收入','直接成本','经营费用','营业利润'][i]+'<b>'+fmt(n)+'</b></p>').join('')
+}
+$('mode').onclick=()=>{pct=!pct;$('mode').textContent=pct?'切换为金额':'切换为占比';render()}
+$('clear').onclick=()=>{$('cut').value=0;render()};document.oninput=render;render()
+</script></html>
