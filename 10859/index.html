@@ -1,0 +1,18 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>把用电移出高峰</title>
+<style>
+*{box-sizing:border-box}body{--a:#2952bc;--p:#fff;--b:#eef2f6;--t:#18212c;background:var(--b);color:var(--t);font:16px/1.6 system-ui,sans-serif;font-variant-numeric:tabular-nums;margin:auto;padding:5vh 5vw;max-width:1050px}header,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{font-weight:750;letter-spacing:2px;color:var(--a)}h1{font-size:clamp(28px,5vw,52px);letter-spacing:-.04em;margin:28px 0 7px;line-height:1.2}p{margin:8px 0 22px}button,input,select,a{font:inherit;color:inherit;padding:9px 14px;min-height:46px;max-width:100%;border:1px solid #8793a688;border-radius:14px;background:var(--p)}button,a{cursor:pointer;font-weight:650;text-decoration:none}button:hover,button[aria-pressed=true],a{background:var(--a);color:var(--p)}:focus-visible{outline:3px solid var(--a);outline-offset:3px}article,section{padding:clamp(15px,3vw,30px);background:var(--p);border-radius:24px;margin-top:18px;box-shadow:0 6px 25px #28354c09;overflow-wrap:anywhere}strong{font-size:clamp(23px,4vw,36px);color:var(--a)}small{opacity:.78}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));column-gap:18px}svg{display:block;color:var(--a)}.spread{justify-content:space-between}input[type=range]{accent-color:var(--a);width:100%}footer{margin-top:24px;font-size:14px;opacity:.76}@media(prefers-color-scheme:dark){body{--p:#1d2128;--b:#0d1016;--t:#f5f7fb;--a:#a9c5ff}}
+</style><header><svg width="35" height="35" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="currentColor"/><path d="M8 24L16 15L23 22L32 10M10 31H30" stroke="var(--p)" stroke-width="3" fill="none"/></svg>WATT   /   24 H</header>
+<h1>把用电移出高峰</h1><p>查看各区域分时负荷，模拟削峰填谷。总用电不变，只调整时段。</p><div class="row"><select id="zone" aria-label="区域"><option>车间</option><option>仓库</option></select><button id="undo">归零</button></div><article id="graph"></article><section><label for="ratio" id="label"></label><input id="ratio" type="range" min="0" max="50" value="20" step="5"><div id="result" aria-live="polite"></div></section><footer>原创交互样例 · 合成数据，不连接生产服务</footer><script>
+const $=id=>document.getElementById(id)
+const data=[["车间",20,30,80,100,60,10],["仓库",10,10,20,40,30,10]];
+function show(){
+let raw=data[$('zone').selectedIndex].slice(1),now=raw.slice(),ratio=+$('ratio').value,shift=raw[3]*ratio/100
+now[3]-=shift;now[0]+=shift
+const cost=a=>a.reduce((s,n,i)=>s+n*[.4,.8,.8,1.2,.8,.8][i],0)
+let scale=122/Math.max(...raw,...now)
+$('graph').innerHTML='<b>'+raw.reduce((x,y)=>x+y)+' kWh</b> · 灰色 原始 / 彩色 调整后<svg viewBox="0 0 360 180" role="img" aria-label="各时段模拟电量">'+now.map((v,i)=>'<g transform="translate('+60*i+' 0)">'+[raw[i],v].map((n,j)=>'<rect x="'+(10+j*19)+'" y="'+(146-n*scale)+'" width="17" rx="4" height="'+n*scale+'" fill="'+(j?'currentColor':'#8496ac66')+'"/>').join('')+'<g text-anchor="middle" fill="var(--t)" font-size="12"><text x="37" y="'+(140-v*scale)+'">'+v+'</text><text x="28" y="168">'+i*4+':00</text></g></g>').join('')+'</svg><small>谷 00–04 ¥0.40 · 峰 12–16 ¥1.20 · 平 ¥0.80 / kWh</small>'
+$('label').textContent='移峰 '+ratio+'% · 转移 '+shift+' kWh'
+$('result').innerHTML='<div class="row spread">¥'+cost(raw).toFixed(2)+' → ¥'+cost(now).toFixed(2)+'<strong>节省 '+(cost(raw)-cost(now)).toFixed(2)+' 元</strong></div>'
+}
+$('undo').onclick=()=>{$('ratio').value=0;show()};document.oninput=show;show()
+</script></html>

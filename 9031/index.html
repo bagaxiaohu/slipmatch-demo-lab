@@ -1,0 +1,21 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>一笔回款，对上哪几张票？</title>
+<style>
+*{box-sizing:border-box}body{--a:#1255b3;--p:#fff;--b:#eef2f6;--t:#18212c;background:var(--b);color:var(--t);font:16px/1.6 system-ui,sans-serif;font-variant-numeric:tabular-nums;margin:auto;padding:5vh 5vw;max-width:1050px}header,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{font-weight:750;letter-spacing:2px;color:var(--a)}h1{font-size:clamp(28px,5vw,52px);letter-spacing:-.04em;margin:28px 0 7px;line-height:1.2}p{margin:8px 0 22px}button,input,select,a{font:inherit;color:inherit;padding:9px 14px;min-height:46px;max-width:100%;border:1px solid #8793a688;border-radius:14px;background:var(--p)}button,a{cursor:pointer;font-weight:650;text-decoration:none}button:hover,button[aria-pressed=true],a{background:var(--a);color:var(--p)}:focus-visible{outline:3px solid var(--a);outline-offset:3px}article,section{padding:clamp(15px,3vw,30px);background:var(--p);border-radius:24px;margin-top:18px;box-shadow:0 6px 25px #28354c09;overflow-wrap:anywhere}strong{font-size:clamp(23px,4vw,36px);color:var(--a)}small{opacity:.78}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));column-gap:18px}svg{display:block;color:var(--a)}.spread{justify-content:space-between}input[type=range]{accent-color:var(--a);width:100%}footer{margin-top:24px;font-size:14px;opacity:.76}@media(prefers-color-scheme:dark){body{--p:#1d2128;--b:#0d1016;--t:#f5f7fb;--a:#92c5ff}}
+</style><header><svg width="35" height="35" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="currentColor"/><path d="M8 24L16 15L23 22L32 10M10 31H30" stroke="var(--p)" stroke-width="3" fill="none"/></svg>SlipMatch   /   WEB</header>
+<h1>一笔回款，对上哪几张票？</h1><p>不用上传客户账本。先用一组合成数据，看看金额相同为什么不一定是同一笔交易。</p><div class="row"><a href="https://slipmatch.notableprawn32.chatgpt.site" target="_blank" rel="noopener">打开免费工具 ↗</a><small>浏览器运行 · 不替代人工核对</small></div><main><article><b>01　待核销发票</b><div id="slips"></div><small>互动演示 · 金额单位：元</small></article><article><b>02　选择一笔回款</b><p class="row"><button>多解</button><button>独立匹配</button><button>无匹配</button></p><label>回款金额 <input id="amt" value="200.25" inputmode="decimal"></label><div id="matches" aria-live="polite"></div></article></main><section><details><summary style="cursor:pointer;padding:12px 0">为什么会出现多个答案？</summary>不同发票的金额之和可能相同。建议核对付款方、回单号和日期，再决定是否核销。</details></section><footer>原创交互样例 · 合成数据，不连接生产服务</footer><script>
+const $=id=>document.getElementById(id)
+const data=[["A01",12025],["A02",8000],["B01",10025],["B02",10000]];
+const money=n=>(n/100).toFixed(2)
+$('slips').innerHTML=data.map(([id,n])=>'<p class="row spread">'+id+'<b>¥'+money(n)+'</b><svg width="100%" height="6"><rect width="'+(100*n/12025)+'%" height="6" rx="3" fill="currentColor"/></svg></p>').join('')
+function find(){
+let t=$('amt').value.trim(),out=$('matches')
+document.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(t===['200.25','120.25','9.99'][i])))
+if(!/^\d{1,8}(\.\d{1,2})?$/.test(t)||+t===0){out.textContent='请填写正数，整数最多8位，小数最多两位。';return}
+let [i,f='']=t.split('.'),target=+i*100+Number(f.padEnd(2,'0')),groups=[]
+for(let m=1;m<2**data.length;m++){
+let g=data.filter((r,k)=>m&(1<<k))
+if(g.reduce((s,r)=>s+r[1],0)===target)groups.push(g)}
+out.innerHTML='<strong>'+groups.length+' 组候选</strong>'+groups.map(g=>'<details><summary style="cursor:pointer;padding:12px 0">'+g.map(r=>r[0]).join(' + ')+'</summary>'+g.map(r=>money(r[1])).join(' + ')+' = '+money(target)+'</details>').join('')+(groups.length?'请核对回单，不自动核销。':'试试其他金额，或核查手续费。')
+}
+document.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{$('amt').value=['200.25','120.25','9.99'][i];find()});$('amt').oninput=find;find()
+</script></html>
