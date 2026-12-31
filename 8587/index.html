@@ -1,0 +1,32 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>午间小馆</title>
+<style>
+*{box-sizing:border-box}body{--a:#974216;--p:#fff;--b:#eef2f6;--t:#18212c;background:var(--b);color:var(--t);font:16px/1.6 system-ui,sans-serif;font-variant-numeric:tabular-nums;margin:auto;padding:5vh 5vw;max-width:1050px}header,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{font-weight:750;letter-spacing:2px;color:var(--a)}h1{font-size:clamp(28px,5vw,52px);letter-spacing:-.04em;margin:28px 0 7px;line-height:1.2}p{margin:8px 0 22px}button,input,select,a{font:inherit;color:inherit;padding:9px 14px;min-height:46px;max-width:100%;border:1px solid #8793a688;border-radius:14px;background:var(--p)}button,a{cursor:pointer;font-weight:650;text-decoration:none}button:hover,button[aria-pressed=true],a{background:var(--a);color:var(--p)}:focus-visible{outline:3px solid var(--a);outline-offset:3px}article,section{padding:clamp(15px,3vw,30px);background:var(--p);border-radius:24px;margin-top:18px;box-shadow:0 6px 25px #28354c09;overflow-wrap:anywhere}strong{font-size:clamp(23px,4vw,36px);color:var(--a)}small{opacity:.78}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));column-gap:18px}svg{display:block;color:var(--a)}.spread{justify-content:space-between}input[type=range]{accent-color:var(--a);width:100%}footer{margin-top:24px;font-size:14px;opacity:.76}@media(prefers-color-scheme:dark){body{--p:#1d2128;--b:#0d1016;--t:#f5f7fb;--a:#ffb383}}
+button:disabled{opacity:.42;cursor:not-allowed}dialog{border:none;background:var(--p);color:var(--t);border-radius:24px;padding:24px}dialog::backdrop{background:#0007}input[type=checkbox]{width:22px;accent-color:var(--a)}[hidden]{display:none!important}summary{min-height:44px}button:active{transform:scale(.98)}</style><header><svg width="35" height="35" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="currentColor"/><path d="M8 24L16 15L23 22L32 10M10 31H30" stroke="var(--p)" stroke-width="3" fill="none"/></svg>橙巷 · 自取菜单</header><h1>午间小馆</h1><p>本地体验，不会向商家发送订单或扣款。</p><div id="kinds" class="row"><button>全部</button><button>主食</button><button>饮品</button></div><main id="menu"></main>
+<section><div class="row spread"><strong id="sum" role="status"></strong><select id="way" aria-label="用餐方式"><option>堂食</option><option>外带</option></select></div><p id="note"></p><button id="review">核对餐品</button></section>
+<dialog id="receipt" aria-labelledby="head"><h2 id="head">核对餐品</h2><p id="lines" style="white-space:pre-line"></p><div class="row"><button id="edit">返回修改</button><button id="done">模拟确认</button></div></dialog><footer>交互原型 · 本地合成数据</footer><script>const $=id=>document.getElementById(id);const data=[["香菇鸡饭","主食",1890,2,100],["青椒拌面","主食",1500,0,100],["乌梅饮","饮品",650,4,50],["茉莉茶","饮品",550,3,50]];
+let q=data.map(()=>0),category='全部',paid=false
+const money=x=>'¥'+(x/100).toFixed(2)
+data.forEach(([n,c,p,m,f],i)=>{
+ let el=document.createElement('article')
+ el.innerHTML='<div class="row spread"><b>'+n+'</b>'+money(p)+'</div><p>打包 +'+money(f)+' / 件</p><div class="row spread"><button aria-label="减少'+n+'">−</button><span></span><button aria-label="增加'+n+'">＋</button></div>'
+ $('menu').append(el)
+ el.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>{q[i]=Math.max(0,Math.min(m,q[i]+(j?1:-1)));paid=false;draw()})
+})
+function draw(){
+ let total=0,count=0,fee=0
+ document.querySelectorAll('article').forEach((el,i)=>{
+ const [n,c,p,m,f]=data[i];el.hidden=category!=='全部'&&c!==category
+ let [minus,plus]=el.querySelectorAll('button');minus.disabled=!q[i];plus.disabled=q[i]>=m
+ el.querySelector('span').textContent=m?q[i]+' / '+m:'售罄'
+ count+=q[i];total+=p*q[i];fee+=f*q[i]*$('way').selectedIndex
+ })
+ $('sum').textContent=count+' 件 · '+money(total+fee)
+ $('note').textContent=paid?'模拟完成，未发送订单。':count?'已含包装费 '+money(fee):'请先选餐'
+ $('review').disabled=!count
+ document.querySelectorAll('#kinds button').forEach(b=>b.setAttribute('aria-pressed',category===b.textContent))
+}
+document.querySelectorAll('#kinds button').forEach(b=>b.onclick=()=>{category=b.textContent;draw()})
+$('way').onchange=draw
+$('review').onclick=()=>{$('lines').textContent=data.map(([n],i)=>q[i]?n+' × '+q[i]:'').filter(Boolean).join('\n')+'\n'+$('way').value+' · '+$('sum').textContent+'\n'+$('note').textContent;$('receipt').showModal()}
+$('edit').onclick=()=>$('receipt').close()
+$('done').onclick=()=>{if(!$('receipt').open)return;$('receipt').close();q.fill(0);paid=true;draw()};draw()</script></html>

@@ -1,0 +1,27 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>出门前，先核一遍</title>
+<style>
+*{box-sizing:border-box}body{--a:#2155a0;--p:#fff;--b:#eef2f6;--t:#18212c;background:var(--b);color:var(--t);font:16px/1.6 system-ui,sans-serif;font-variant-numeric:tabular-nums;margin:auto;padding:5vh 5vw;max-width:1050px}header,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{font-weight:750;letter-spacing:2px;color:var(--a)}h1{font-size:clamp(28px,5vw,52px);letter-spacing:-.04em;margin:28px 0 7px;line-height:1.2}p{margin:8px 0 22px}button,input,select,a{font:inherit;color:inherit;padding:9px 14px;min-height:46px;max-width:100%;border:1px solid #8793a688;border-radius:14px;background:var(--p)}button,a{cursor:pointer;font-weight:650;text-decoration:none}button:hover,button[aria-pressed=true],a{background:var(--a);color:var(--p)}:focus-visible{outline:3px solid var(--a);outline-offset:3px}article,section{padding:clamp(15px,3vw,30px);background:var(--p);border-radius:24px;margin-top:18px;box-shadow:0 6px 25px #28354c09;overflow-wrap:anywhere}strong{font-size:clamp(23px,4vw,36px);color:var(--a)}small{opacity:.78}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));column-gap:18px}svg{display:block;color:var(--a)}.spread{justify-content:space-between}input[type=range]{accent-color:var(--a);width:100%}footer{margin-top:24px;font-size:14px;opacity:.76}@media(prefers-color-scheme:dark){body{--p:#1d2128;--b:#0d1016;--t:#f5f7fb;--a:#9dc6ff}}
+button:disabled{opacity:.42;cursor:not-allowed}dialog{border:none;background:var(--p);color:var(--t);border-radius:24px;padding:24px}dialog::backdrop{background:#0007}input[type=checkbox]{width:22px;accent-color:var(--a)}[hidden]{display:none!important}summary{min-height:44px}button:active{transform:scale(.98)}</style><header><svg width="35" height="35" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="currentColor"/><path d="M8 24L16 15L23 22L32 10M10 31H30" stroke="var(--p)" stroke-width="3" fill="none"/></svg>云杉镇 · 虚构服务大厅</header><h1>出门前，先核一遍</h1><p>政务服务交互演示 · 非真实办事指南，不收集身份信息。</p><div class="row"><input type="search" id="search" placeholder="查找服务事项" aria-label="查找事项"><button id="reset">清除搜索</button></div>
+<nav id="items" class="row" style="margin-top:20px"></nav><section id="pane"><div class="row spread"><b id="window"></b><select id="mode" aria-label="经办方式"><option>本人</option><option>代办</option></select></div><h2 id="service"></h2><div id="checks"></div><div id="progress"></div><p id="missing" role="status"></p><select id="hour" aria-label="可选时段"></select> <button id="confirm">模拟预约</button><p id="result" role="status"></p></section><footer>交互原型 · 本地合成数据</footer><script>const $=id=>document.getElementById(id);const data=[["社区阅览证","东厅 1 号",["申请表","照片"],[["09:00",0],["14:00",3]]],["活动室使用","北厅 2 号",["活动说明","场地申请表","安全承诺书"],[["10:30",1],["16:00",0]]],["志愿服务登记","西厅 3 号",["登记表"],[["13:30",2]]]];
+let idx=0,done=data.map(()=>new Set()),required=[]
+function update(){
+ let left=required.filter(r=>!done[idx].has(r))
+ $('missing').textContent=left.length?'还缺 '+left.length+' 件：'+left.join('、'):'材料齐全'
+ $('progress').innerHTML='<svg viewBox="0 0 300 8" aria-hidden="true"><rect width="300" height="8" fill="#8099ab33" rx="4"/><rect width="'+300*(1-left.length/required.length)+'" height="8" rx="4" fill="currentColor"/></svg>'
+ $('confirm').disabled=!!left.length||!$('hour').selectedIndex;$('result').textContent=''
+}
+function show(){
+ let matches=data.map((r,i)=>i).filter(i=>data[i][0].includes($('search').value.trim()))
+ $('items').replaceChildren();$('pane').hidden=!matches.length
+ if(!matches.length){$('items').textContent='没有匹配事项，请清除搜索';return}
+ if(!matches.includes(idx))idx=matches[0]
+ matches.forEach(i=>{let b=document.createElement('button');b.textContent=data[i][0];b.setAttribute('aria-pressed',i===idx);b.onclick=()=>{idx=i;show()};$('items').append(b)})
+ let [n,w,needs,times]=data[idx];$('service').textContent=n;$('window').textContent=w
+ required=needs.concat($('mode').selectedIndex?['授权书']:[])
+ $('checks').replaceChildren()
+ required.forEach(r=>{let label=document.createElement('label'),x=document.createElement('input');label.className='row';x.type='checkbox';x.checked=done[idx].has(r);x.onchange=()=>{if(x.checked)done[idx].add(r);else done[idx].delete(r);update()};label.append(x,r);$('checks').append(label)})
+ $('hour').replaceChildren(new Option('请选择时段',''))
+ times.forEach(([time,k])=>{let opt=new Option(time+(k?' 剩 '+k+' 位':' 已满'),time);opt.disabled=!k;$('hour').add(opt)});update()
+}
+$('hour').onchange=update;$('search').oninput=show;$('mode').onchange=show;$('reset').onclick=()=>{$('search').value='';show()}
+$('confirm').onclick=()=>{$('confirm').disabled=true;$('result').textContent='预约演示完成 · '+data[idx][1]+' '+$('hour').value+'（未实际占号）'};show()</script></html>
